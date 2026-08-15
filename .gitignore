@@ -1,0 +1,19 @@
+# Secrets
+.env
+*.env
+!.env.example
+credentials
+secrets*
+
+# Runtime output
+nexus-mirror/
+*.log
+failed.txt
+skipped.txt
+assets.txt
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
