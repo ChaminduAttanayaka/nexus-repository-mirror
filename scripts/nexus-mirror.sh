@@ -212,3 +212,8 @@ log "Completed. total=$TOTAL success=$SUCCESS failed=$FAILED skipped=$SKIPPED"
 log "Log file: $LOG_FILE"
 log "Failed file list: $FAIL_FILE"
 log "Skipped file list: $SKIPPED_FILE"
+
+if [[ "$FAILED" -gt 0 ]]; then
+  log "ERROR: $FAILED asset(s) failed. See $FAIL_FILE"
+  exit 2
+fi

@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Fake curl used by the tests. Behaviour is driven by environment variables:
+#   STUB_ASSETS_JSON   JSON returned for the asset search call
+#   STUB_DOWNLOAD_CODE HTTP code returned for downloads (default 200)
+#   STUB_UPLOAD_RC     exit code for uploads (default 0)
+#   STUB_LOG           file that records every call
+args="$*"
+echo "$args" >> "${STUB_LOG:-/dev/null}"
+
+if [[ "$args" == *"/service/rest/v1/search/assets"* ]]; then
+  default_json='{"items":[],"continuationToken":null}'
+  printf '%s' "${STUB_ASSETS_JSON:-$default_json}"
+  exit 0
+fi
+
+if [[ "$args" == *"--upload-file"* ]]; then
+  exit "${STUB_UPLOAD_RC:-0}"
+fi
+
+# Download: find the -o target and write a small file.
+out=""
+prev=""
+for a in "$@"; do
+  [[ "$prev" == "-o" ]] && out="$a"
+  prev="$a"
+done
+[[ -n "$out" ]] && echo "artifact" > "$out"
+printf '%s' "${STUB_DOWNLOAD_CODE:-200}"

@@ -128,3 +128,12 @@ Per-asset transfer failures are recorded and processing continues so remaining a
 ## License
 
 MIT License. See [LICENSE](LICENSE).
+
+## Exit codes
+
+| Code | Meaning |
+| --- | --- |
+| `0` | All assets mirrored (404s on the source are counted as skipped) |
+| `1` | Missing configuration, or no assets found in the source repository |
+| `2` | Mirroring finished but one or more assets failed; see `failed.txt` |
+
