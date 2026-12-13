@@ -1,6 +1,23 @@
 # Nexus Repository Mirror
 
+[![ci](https://github.com/ChaminduAttanayaka/nexus-repository-mirror/actions/workflows/ci.yml/badge.svg)](https://github.com/ChaminduAttanayaka/nexus-repository-mirror/actions/workflows/ci.yml)
+
 A lightweight Bash utility for mirroring assets from one Sonatype Nexus Repository to another while preserving repository-relative paths.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    E[[Credentials from environment variables]] --> M[nexus-mirror.sh]
+    S[(Source Nexus repository)] -->|REST search API, paged by continuation token| M
+    M --> LOOP{For each asset}
+    LOOP -->|download with retries| W[Local work directory]
+    LOOP -->|HTTP 404 on source| SK[skipped.txt]
+    W -->|PUT upload with retries| D[(Destination Nexus repository)]
+    W -->|upload OK: delete local copy| LOOP
+    W -.->|download or upload failed| F[failed.txt, exit code 2]
+    M --> LOG[mirror.log]
+```
 
 The script discovers assets through the Nexus REST API, downloads each asset to a temporary working directory, uploads it to the destination repository, removes successful local copies, and records failed or skipped items.
 
