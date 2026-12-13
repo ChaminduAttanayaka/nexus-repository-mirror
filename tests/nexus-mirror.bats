@@ -28,6 +28,7 @@ setup() {
 
 @test "mirrors an asset and uploads it to the destination path" {
   run bash "$SCRIPT"
+  [ "$status" -eq 0 ]
   grep -q "upload-file" "$STUB_LOG"
   grep -q "https://dst.example.test/repository/maven-mirror/com/acme/app/1.0/app-1.0.jar" "$STUB_LOG"
   grep -q "success=1 failed=0 skipped=0" "$WORKDIR/mirror.log"
@@ -40,8 +41,9 @@ setup() {
   ! grep -q "upload-file" "$STUB_LOG"
 }
 
-@test "records a failed upload in failed.txt" {
+@test "records a failed upload and exits with status 2" {
   export STUB_UPLOAD_RC=22
   run bash "$SCRIPT"
+  [ "$status" -eq 2 ]
   grep -q "app-1.0.jar" "$WORKDIR/failed.txt"
 }
